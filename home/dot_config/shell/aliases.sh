@@ -20,12 +20,14 @@ esac
 if [ -n "${WSL_DISTRO_NAME-}" ]; then
     alias pbcopy='clip.exe'
     alias pbpaste="powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'"
-elif [ -n "${WAYLAND_DISPLAY-}" ] && command -v wl-copy >/dev/null 2>&1; then
-    alias pbcopy='wl-copy'
-    alias pbpaste='wl-paste --no-newline'
-elif command -v xsel >/dev/null 2>&1; then
-    alias pbcopy='xsel --clipboard --input'
-    alias pbpaste='xsel --clipboard --output'
+elif [ "$(uname -s)" = Linux ]; then
+    # Over SSH from a Mac, clipcopy sends to the Mac's clipboard; otherwise wl-copy or xsel
+    alias pbcopy='clipcopy'
+    if [ -n "${WAYLAND_DISPLAY-}" ] && command -v wl-paste >/dev/null 2>&1; then
+        alias pbpaste='wl-paste --no-newline'
+    elif command -v xsel >/dev/null 2>&1; then
+        alias pbpaste='xsel --clipboard --output'
+    fi
 fi
 
 # Files

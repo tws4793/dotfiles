@@ -1,0 +1,26 @@
+#!/bin/bash
+# Copy stdin to the clipboard. Over SSH from a Mac, that's the Mac's clipboard:
+# its ~/.ssh/config forwards 127.0.0.1:$CLIPCOPY_PORT here and pipes it into pbcopy.
+# Otherwise the local clipboard. Used by the pbcopy alias on Linux and tmux's `y`.
+set -uo pipefail
+
+if [[ "$(uname -s)" == Darwin ]]; then
+    exec /usr/bin/pbcopy
+fi
+
+# If nothing is listening, the redirection fails before cat reads stdin,
+# so the fallbacks below still get the input.
+port="${CLIPCOPY_PORT:-2224}"
+if cat 2>/dev/null >"/dev/tcp/127.0.0.1/$port"; then
+    exit 0
+fi
+
+if [[ -n "${WSL_DISTRO_NAME-}" ]]; then
+    exec clip.exe
+elif [[ -n "${WAYLAND_DISPLAY-}" ]] && command -v wl-copy >/dev/null 2>&1; then
+    exec wl-copy
+elif command -v xsel >/dev/null 2>&1; then
+    exec xsel --clipboard --input
+fi
+echo "clipcopy: no clipboard (no SSH clipboard tunnel on port $port, wl-copy or xsel)" >&2
+exit 1

@@ -20,7 +20,8 @@ jobs:
         run: |
           shellcheck -s sh install.sh home/dot_profile home/dot_config/shell/aliases.sh home/dot_config/shell/tools.sh \
             home/dot_local/bin/executable_notebook
-          shellcheck -s bash home/dot_bashrc home/dot_bash_profile home/dot_config/bash/*.bash
+          shellcheck -s bash home/dot_bashrc home/dot_bash_profile home/dot_config/bash/*.bash \
+            home/dot_local/bin/executable_clipcopy
       - name: Ansible syntax
         run: ansible-playbook --syntax-check -i localhost, setup/linux.yml
       - name: i3 config
